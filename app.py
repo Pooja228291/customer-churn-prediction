@@ -210,6 +210,7 @@ if submitted:
     buf.seek(0)
 
     st.image(buf, caption="SHAP Feature Importance")
+    st.success("SHAP GRAPH CODE REACHED")
 
     plt.close(fig)
 
