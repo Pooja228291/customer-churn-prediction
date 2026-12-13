@@ -141,44 +141,42 @@ if submitted:
 
     st.write(f"Predicted Churn Probability: {probability:.2%}")
 
-    # SHAP Explanation
-    st.subheader("🔍 SHAP Explanation")
-    st.write("Understand which features influenced the churn prediction.")
+   
+# SHAP Explanation
+st.subheader("🔍 SHAP Explanation")
+st.write("Understand which features influenced the churn prediction.")
 
-    explainer = shap.TreeExplainer(model)
-    shap_values = explainer.shap_values(scaled_data)
+explainer = shap.TreeExplainer(model)
+shap_values = explainer.shap_values(scaled_data)
 
-    if isinstance(shap_values, list):
-        values = np.asarray(shap_values[1])[0]
+if isinstance(shap_values, list):
+    values = np.asarray(shap_values[1])[0]
+else:
+    shap_array = np.asarray(shap_values)
+    if shap_array.ndim == 3:
+        values = shap_array[0, :, 1]
     else:
-        shap_array = np.asarray(shap_values)
+        values = shap_array[0]
 
-        if shap_array.ndim == 3:
-            values = shap_array[0, :, 1]
-        else:
-            values = shap_array[0]
+feature_impact = pd.Series(values, index=feature_columns)
 
-    feature_impact = pd.Series(
-        values,
-        index=feature_columns
-    )
+top_features = feature_impact.abs().sort_values(
+    ascending=False
+).head(10).index
 
-    top_features = feature_impact.reindex(
-        feature_impact.abs().sort_values(ascending=False).head(10).index
-    ).sort_values()
+plot_data = feature_impact.loc[top_features].sort_values()
 
-    fig, ax = plt.subplots(figsize=(9, 5))
-    top_features.plot(kind="barh", ax=ax)
+fig, ax = plt.subplots(figsize=(10, 6))
+ax.barh(plot_data.index, plot_data.values)
 
-    ax.set_title("Top 10 Features Affecting Churn Prediction")
-    ax.set_xlabel("SHAP Impact on Churn")
-    ax.set_ylabel("Customer Features")
+ax.set_title("Top 10 Features Affecting Churn Prediction")
+ax.set_xlabel("SHAP Impact on Churn")
+ax.set_ylabel("Customer Features")
 
-    st.pyplot(fig, clear_figure=True, use_container_width=True)
-    plt.close(fig)
+fig.tight_layout()
+st.pyplot(fig, clear_figure=True)
 
-    st.caption(
-        "Positive SHAP values push the prediction towards Churn. "
-        "Negative values push it towards Stay."
-    )
-
+st.caption(
+    "Positive values push prediction towards Churn. "
+    "Negative values push prediction towards Stay."
+)
