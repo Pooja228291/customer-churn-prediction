@@ -209,8 +209,22 @@ if submitted:
 
     fig.tight_layout()
 
-    st.pyplot(fig)
-    plt.close(fig)
+    import io
+
+buf = io.BytesIO()
+
+fig.savefig(
+    buf,
+    format="png",
+    bbox_inches="tight",
+    dpi=200
+)
+
+buf.seek(0)
+
+st.image(buf, caption="SHAP Feature Importance")
+
+plt.close(fig)
 
     # Base value
     expected_value = explainer.expected_value
