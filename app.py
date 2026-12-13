@@ -4,7 +4,6 @@ import pandas as pd
 import joblib
 import shap
 import numpy as np
-import matplotlib.pyplot as plt
 
 # Page settings
 st.set_page_config(
@@ -192,49 +191,25 @@ if submitted:
 
     plot_data = top_features.sort_values()
 
-    # --------------------------------
-    # SHAP FEATURE IMPORTANCE GRAPH
-    # --------------------------------
+    # Prepare chart data
 
-    st.subheader("🔍 SHAP Feature Importance")
+    chart_data = plot_data.rename_axis(
+        "Feature"
+    ).reset_index(name="SHAP Impact")
 
-    st.write(
-        "Top 10 features influencing customer churn prediction."
+    # Display SHAP graph
+
+    st.subheader("Top 10 Features Affecting Customer Churn")
+
+    st.bar_chart(
+        chart_data,
+        x="SHAP Impact",
+        y="Feature",
+        horizontal=True,
+        height=400
     )
 
-    bar_colors = [
-        "#F28C28" if value > 0 else "#2878D0"
-        for value in plot_data.values
-    ]
-
-    fig, ax = plt.subplots(figsize=(12, 7))
-
-    ax.barh(
-        plot_data.index,
-        plot_data.values,
-        color=bar_colors
-    )
-
-    ax.axvline(0, color="black", linewidth=0.8)
-
-    ax.set_title("Top 10 Features Affecting Customer Churn")
-    ax.set_xlabel("SHAP Impact on Churn")
-    ax.set_ylabel("Customer Features")
-
-    fig.tight_layout()
-
-    st.pyplot(fig)
-
-    plt.close(fig)
-
-    st.caption(
-        "🟠 Orange: Pushes towards Churn | "
-        "🔵 Blue: Pushes towards Stay"
-    )
-
-    # --------------------------------
-    # BASE VALUE
-    # --------------------------------
+    # Base value
 
     expected_value = explainer.expected_value
 
@@ -245,11 +220,11 @@ if submitted:
 
     st.write(f"**Base value:** {float(base_value):.4f}")
 
-    st.write(
-        f"**Predicted churn probability:** {probability:.2%}"
-    )
+    st.write(f"**Predicted churn probability:** {probability:.2%}")
 
     st.caption(
         "Positive SHAP values push the model output towards Churn. "
-        "Negative SHAP values push the model output towards Stay."
+        "Negative SHAP values push it towards Stay."
     )
+
+    
