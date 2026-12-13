@@ -202,17 +202,15 @@ if submitted:
 
     fig.tight_layout()
 
-    # Display graph
-    import io
+    # Display SHAP graph
+st.bar_chart(
+    plot_data,
+    horizontal=True,
+    height=400
+)
 
-    buf = io.BytesIO()
-    fig.savefig(buf, format="png", bbox_inches="tight", dpi=200)
-    buf.seek(0)
-
-    st.image(buf, caption="SHAP Feature Importance")
-    st.success("SHAP GRAPH CODE REACHED")
-
-    plt.close(fig)
+st.success("SHAP GRAPH DISPLAYED")
+plt.close(fig)
 
     # Base value
     expected_value = explainer.expected_value
