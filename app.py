@@ -196,9 +196,15 @@ ax.set_ylabel("Customer Features")
 fig.subplots_adjust(left=0.38, right=0.96)
 fig.tight_layout()
 
-st.pyplot(fig, use_container_width=True)
-plt.close(fig)
+import io
 
+buf = io.BytesIO()
+fig.savefig(buf, format="png", bbox_inches="tight", dpi=150)
+buf.seek(0)
+
+st.image(buf, use_container_width=True)
+
+plt.close(fig)
 # Base value and prediction probability
 expected_value = explainer.expected_value
 if isinstance(expected_value, (list, np.ndarray)):
