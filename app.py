@@ -95,6 +95,21 @@ with st.form("customer_form"):
 # --------------------------------
 
 if submitted:
+        # Base value
+    expected_value = explainer.expected_value
+
+    if isinstance(expected_value, (list, np.ndarray)):
+        base_value = np.asarray(expected_value).flatten()[-1]
+    else:
+        base_value = expected_value
+
+    st.write(f"**Base value:** {float(base_value):.4f}")
+    st.write(f"**Predicted churn probability:** {probability:.2%}")
+
+    st.caption(
+        "Red bars: Push prediction towards Churn. "
+        "Blue bars: Push prediction towards Stay."
+    )
 
     customer = {
         "Subscription Length (Months)": subscription_length,
