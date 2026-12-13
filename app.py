@@ -147,15 +147,14 @@ if submitted:
 
     st.write(f"Predicted Churn Probability: {probability:.2%}")
 
+   
     # --------------------------------
     # SHAP EXPLANATION
     # --------------------------------
 
     st.subheader("🔍 SHAP Explanation")
 
-    st.write(
-        "Understand which features influenced the churn prediction."
-    )
+    st.write("Understand which features influenced the churn prediction.")
 
     explainer = shap.TreeExplainer(model)
     shap_values = explainer.shap_values(scaled_data)
@@ -172,21 +171,16 @@ if submitted:
             values = shap_array[0]
 
     # Feature importance
-    feature_impact = pd.Series(
-        values,
-        index=feature_columns
-    )
+    feature_impact = pd.Series(values, index=feature_columns)
 
-    # Select top 10 features
+    # Top 10 features
     top_features = feature_impact.loc[
         feature_impact.abs().nlargest(10).index
     ]
 
-    plot_data = top_features.sort_values(
-        key=lambda x: x.abs()
-    )
+    plot_data = top_features.sort_values(key=lambda x: x.abs())
 
-    # Red and blue colours
+    # Bar colours
     bar_colors = [
         "red" if value > 0 else "blue"
         for value in plot_data.values
@@ -202,29 +196,22 @@ if submitted:
     )
 
     ax.axvline(0, color="black", linewidth=0.8)
-
     ax.set_title("Top 10 Features Affecting Customer Churn")
     ax.set_xlabel("SHAP Impact on Churn")
     ax.set_ylabel("Customer Features")
 
     fig.tight_layout()
 
+    # Display graph
     import io
 
-buf = io.BytesIO()
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", bbox_inches="tight", dpi=200)
+    buf.seek(0)
 
-fig.savefig(
-    buf,
-    format="png",
-    bbox_inches="tight",
-    dpi=200
-)
+    st.image(buf, caption="SHAP Feature Importance")
 
-buf.seek(0)
-
-st.image(buf, caption="SHAP Feature Importance")
-
-plt.close(fig)
+    plt.close(fig)
 
     # Base value
     expected_value = explainer.expected_value
@@ -236,9 +223,7 @@ plt.close(fig)
 
     st.write(f"**Base value:** {float(base_value):.4f}")
 
-    st.write(
-        f"**Predicted churn probability:** {probability:.2%}"
-    )
+    st.write(f"**Predicted churn probability:** {probability:.2%}")
 
     st.caption(
         "Red bars: Push prediction towards Churn. "
