@@ -166,17 +166,11 @@ top_features = feature_impact.abs().sort_values(
 
 plot_data = feature_impact.loc[top_features].sort_values()
 
-fig, ax = plt.subplots(figsize=(10, 6))
-ax.barh(plot_data.index, plot_data.values)
 
-ax.set_title("Top 10 Features Affecting Churn Prediction")
-ax.set_xlabel("SHAP Impact on Churn")
-ax.set_ylabel("Customer Features")
+st.subheader("Top 10 Features Affecting Churn")
 
-fig.tight_layout()
-st.pyplot(fig, clear_figure=True)
-
-st.caption(
-    "Positive values push prediction towards Churn. "
-    "Negative values push prediction towards Stay."
+st.bar_chart(
+    plot_data.to_frame(name="SHAP Impact"),
+    horizontal=True
 )
+
