@@ -141,13 +141,20 @@ if submitted:
 
     st.write(f"Predicted Churn Probability: {probability:.2%}")
 
-   
+# --------------------------------
+# SHAP EXPLANATION
+# --------------------------------
 
-# SHAP Explanation
 st.subheader("🔍 SHAP Explanation")
-st.write("Understand which features influenced the churn prediction.")
 
+st.write(
+    "Understand which features influenced the churn prediction."
+)
+
+# Create SHAP explainer
 explainer = shap.TreeExplainer(model)
+
+# Calculate SHAP values
 shap_values = explainer.shap_values(scaled_data)
 
 # Extract SHAP values for Churn class
@@ -155,31 +162,35 @@ if isinstance(shap_values, list):
     values = np.asarray(shap_values[1])[0]
 else:
     shap_array = np.asarray(shap_values)
+
     if shap_array.ndim == 3:
         values = shap_array[0, :, 1]
     else:
         values = shap_array[0]
 
 # Feature importance
-feature_impact = pd.Series(values, index=feature_columns)
+feature_impact = pd.Series(
+    values,
+    index=feature_columns
+)
 
-# Select top 10 features by absolute SHAP impact
+# Select top 10 features
 top_features = feature_impact.loc[
     feature_impact.abs().nlargest(10).index
 ]
 
-# Sort smallest to largest so largest appears at the top
+# Sort features
 plot_data = top_features.sort_values(
     key=lambda x: x.abs()
 )
 
-# Different colours for positive and negative values
+# Colours
 bar_colors = [
     "red" if value > 0 else "blue"
     for value in plot_data.values
 ]
 
-# Create graph
+# Create SHAP graph
 fig, ax = plt.subplots(figsize=(12, 7))
 
 ax.barh(
@@ -189,35 +200,37 @@ ax.barh(
 )
 
 ax.axvline(0, color="black", linewidth=0.8)
+
 ax.set_title("Top 10 Features Affecting Customer Churn")
 ax.set_xlabel("SHAP Impact on Churn")
 ax.set_ylabel("Customer Features")
 
-fig.subplots_adjust(left=0.38, right=0.96)
 fig.tight_layout()
 
-import io
-
-buf = io.BytesIO()
-fig.savefig(buf, format="png", bbox_inches="tight", dpi=150)
-buf.seek(0)
-
-st.image(buf, use_container_width=True)
-
+st.pyplot(fig)
 plt.close(fig)
-# Base value and prediction probability
+
+# Base value
 expected_value = explainer.expected_value
+
 if isinstance(expected_value, (list, np.ndarray)):
     base_value = np.asarray(expected_value).flatten()[-1]
 else:
     base_value = expected_value
 
+# Prediction probability
 churn_probability = model.predict_proba(scaled_data)[0, 1]
 
 st.write(f"**Base value:** {float(base_value):.4f}")
-st.write(f"**Predicted churn probability:** {churn_probability:.2%}")
+
+st.write(
+    f"**Predicted churn probability:** {churn_probability:.2%}"
+)
 
 st.caption(
     "Red bars: Push prediction towards Churn. "
     "Blue bars: Push prediction towards Stay."
 )
+
+   
+
