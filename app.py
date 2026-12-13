@@ -197,18 +197,46 @@ if submitted:
         "Feature"
     ).reset_index(name="SHAP Impact")
 
-    # Display SHAP graph
+   # Display SHAP Feature Importance Graph
 
-    st.subheader("Top 10 Features Affecting Customer Churn")
+st.subheader("🔍 SHAP Feature Importance")
+st.write("Top 10 features influencing customer churn prediction.")
 
-    st.bar_chart(
-        chart_data,
-        x="SHAP Impact",
-        y="Feature",
-        horizontal=True,
-        height=400
-    )
+chart_data = plot_data.rename_axis(
+    "Feature"
+).reset_index(name="SHAP Impact")
 
+chart_data["Direction"] = chart_data["SHAP Impact"].apply(
+    lambda x: "Churn" if x > 0 else "Stay"
+)
+
+chart_data["Color"] = chart_data["Direction"].map({
+    "Churn": "#F28C28",
+    "Stay": "#2878D0"
+})
+
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(12, 7))
+
+ax.barh(
+    chart_data["Feature"],
+    chart_data["SHAP Impact"],
+    color=chart_data["Color"]
+)
+
+ax.axvline(0, color="black", linewidth=0.8)
+ax.set_title("Top 10 Features Affecting Customer Churn")
+ax.set_xlabel("SHAP Impact")
+ax.set_ylabel("Features")
+
+fig.tight_layout()
+st.pyplot(fig)
+plt.close(fig)
+
+st.caption(
+    "🟠 Orange: Pushes towards Churn | 🔵 Blue: Pushes towards Stay"
+)
     # Base value
 
     expected_value = explainer.expected_value
