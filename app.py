@@ -4,6 +4,7 @@ import pandas as pd
 import joblib
 import shap
 import numpy as np
+import matplotlib.pyplot as plt
 
 # Page settings
 st.set_page_config(
@@ -191,53 +192,49 @@ if submitted:
 
     plot_data = top_features.sort_values()
 
-    # Prepare chart data
+    # --------------------------------
+    # SHAP FEATURE IMPORTANCE GRAPH
+    # --------------------------------
 
-    chart_data = plot_data.rename_axis(
-        "Feature"
-    ).reset_index(name="SHAP Impact")
+    st.subheader("🔍 SHAP Feature Importance")
 
-   # Display SHAP Feature Importance Graph
+    st.write(
+        "Top 10 features influencing customer churn prediction."
+    )
 
-st.subheader("🔍 SHAP Feature Importance")
-st.write("Top 10 features influencing customer churn prediction.")
+    bar_colors = [
+        "#F28C28" if value > 0 else "#2878D0"
+        for value in plot_data.values
+    ]
 
-chart_data = plot_data.rename_axis(
-    "Feature"
-).reset_index(name="SHAP Impact")
+    fig, ax = plt.subplots(figsize=(12, 7))
 
-chart_data["Direction"] = chart_data["SHAP Impact"].apply(
-    lambda x: "Churn" if x > 0 else "Stay"
-)
+    ax.barh(
+        plot_data.index,
+        plot_data.values,
+        color=bar_colors
+    )
 
-chart_data["Color"] = chart_data["Direction"].map({
-    "Churn": "#F28C28",
-    "Stay": "#2878D0"
-})
+    ax.axvline(0, color="black", linewidth=0.8)
 
-import matplotlib.pyplot as plt
+    ax.set_title("Top 10 Features Affecting Customer Churn")
+    ax.set_xlabel("SHAP Impact on Churn")
+    ax.set_ylabel("Customer Features")
 
-fig, ax = plt.subplots(figsize=(12, 7))
+    fig.tight_layout()
 
-ax.barh(
-    chart_data["Feature"],
-    chart_data["SHAP Impact"],
-    color=chart_data["Color"]
-)
+    st.pyplot(fig)
 
-ax.axvline(0, color="black", linewidth=0.8)
-ax.set_title("Top 10 Features Affecting Customer Churn")
-ax.set_xlabel("SHAP Impact")
-ax.set_ylabel("Features")
+    plt.close(fig)
 
-fig.tight_layout()
-st.pyplot(fig)
-plt.close(fig)
+    st.caption(
+        "🟠 Orange: Pushes towards Churn | "
+        "🔵 Blue: Pushes towards Stay"
+    )
 
-st.caption(
-    "🟠 Orange: Pushes towards Churn | 🔵 Blue: Pushes towards Stay"
-)
-    # Base value
+    # --------------------------------
+    # BASE VALUE
+    # --------------------------------
 
     expected_value = explainer.expected_value
 
@@ -248,9 +245,11 @@ st.caption(
 
     st.write(f"**Base value:** {float(base_value):.4f}")
 
-    st.write(f"**Predicted churn probability:** {probability:.2%}")
+    st.write(
+        f"**Predicted churn probability:** {probability:.2%}"
+    )
 
     st.caption(
         "Positive SHAP values push the model output towards Churn. "
-        "Negative SHAP values push it towards Stay."
+        "Negative SHAP values push the model output towards Stay."
     )
