@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import joblib
@@ -88,6 +89,11 @@ with st.form("customer_form"):
 
     submitted = st.form_submit_button("Predict Churn")
 
+
+# --------------------------------
+# PREDICTION AND SHAP EXPLANATION
+# --------------------------------
+
 if submitted:
 
     customer = {
@@ -141,96 +147,86 @@ if submitted:
 
     st.write(f"Predicted Churn Probability: {probability:.2%}")
 
-# --------------------------------
-# SHAP EXPLANATION
-# --------------------------------
+    # --------------------------------
+    # SHAP EXPLANATION
+    # --------------------------------
 
-st.subheader("🔍 SHAP Explanation")
+    st.subheader("🔍 SHAP Explanation")
 
-st.write(
-    "Understand which features influenced the churn prediction."
-)
+    st.write(
+        "Understand which features influenced the churn prediction."
+    )
 
-# Create SHAP explainer
-explainer = shap.TreeExplainer(model)
+    explainer = shap.TreeExplainer(model)
+    shap_values = explainer.shap_values(scaled_data)
 
-# Calculate SHAP values
-shap_values = explainer.shap_values(scaled_data)
-
-# Extract SHAP values for Churn class
-if isinstance(shap_values, list):
-    values = np.asarray(shap_values[1])[0]
-else:
-    shap_array = np.asarray(shap_values)
-
-    if shap_array.ndim == 3:
-        values = shap_array[0, :, 1]
+    # Extract SHAP values for Churn class
+    if isinstance(shap_values, list):
+        values = np.asarray(shap_values[1])[0]
     else:
-        values = shap_array[0]
+        shap_array = np.asarray(shap_values)
 
-# Feature importance
-feature_impact = pd.Series(
-    values,
-    index=feature_columns
-)
+        if shap_array.ndim == 3:
+            values = shap_array[0, :, 1]
+        else:
+            values = shap_array[0]
 
-# Select top 10 features
-top_features = feature_impact.loc[
-    feature_impact.abs().nlargest(10).index
-]
+    # Feature importance
+    feature_impact = pd.Series(
+        values,
+        index=feature_columns
+    )
 
-# Sort features
-plot_data = top_features.sort_values(
-    key=lambda x: x.abs()
-)
+    # Select top 10 features
+    top_features = feature_impact.loc[
+        feature_impact.abs().nlargest(10).index
+    ]
 
-# Colours
-bar_colors = [
-    "red" if value > 0 else "blue"
-    for value in plot_data.values
-]
+    plot_data = top_features.sort_values(
+        key=lambda x: x.abs()
+    )
 
-# Create SHAP graph
-fig, ax = plt.subplots(figsize=(12, 7))
+    # Red and blue colours
+    bar_colors = [
+        "red" if value > 0 else "blue"
+        for value in plot_data.values
+    ]
 
-ax.barh(
-    plot_data.index,
-    plot_data.values,
-    color=bar_colors
-)
+    # Create graph
+    fig, ax = plt.subplots(figsize=(12, 7))
 
-ax.axvline(0, color="black", linewidth=0.8)
+    ax.barh(
+        plot_data.index,
+        plot_data.values,
+        color=bar_colors
+    )
 
-ax.set_title("Top 10 Features Affecting Customer Churn")
-ax.set_xlabel("SHAP Impact on Churn")
-ax.set_ylabel("Customer Features")
+    ax.axvline(0, color="black", linewidth=0.8)
 
-fig.tight_layout()
+    ax.set_title("Top 10 Features Affecting Customer Churn")
+    ax.set_xlabel("SHAP Impact on Churn")
+    ax.set_ylabel("Customer Features")
 
-st.pyplot(fig)
-plt.close(fig)
+    fig.tight_layout()
 
-# Base value
-expected_value = explainer.expected_value
+    st.pyplot(fig)
+    plt.close(fig)
 
-if isinstance(expected_value, (list, np.ndarray)):
-    base_value = np.asarray(expected_value).flatten()[-1]
-else:
-    base_value = expected_value
+    # Base value
+    expected_value = explainer.expected_value
 
-# Prediction probability
-churn_probability = model.predict_proba(scaled_data)[0, 1]
+    if isinstance(expected_value, (list, np.ndarray)):
+        base_value = np.asarray(expected_value).flatten()[-1]
+    else:
+        base_value = expected_value
 
-st.write(f"**Base value:** {float(base_value):.4f}")
+    st.write(f"**Base value:** {float(base_value):.4f}")
 
-st.write(
-    f"**Predicted churn probability:** {churn_probability:.2%}"
-)
+    st.write(
+        f"**Predicted churn probability:** {probability:.2%}"
+    )
 
-st.caption(
-    "Red bars: Push prediction towards Churn. "
-    "Blue bars: Push prediction towards Stay."
-)
-
-   
-
+    st.caption(
+        "Red bars: Push prediction towards Churn. "
+        "Blue bars: Push prediction towards Stay."
+    )
