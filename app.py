@@ -174,7 +174,7 @@ if submitted:
     ax.set_xlabel("SHAP Impact on Churn")
     ax.set_ylabel("Customer Features")
 
-    st.pyplot(fig)
+    st.pyplot(fig, clear_figure=True, use_container_width=True)
     plt.close(fig)
 
     st.caption(
