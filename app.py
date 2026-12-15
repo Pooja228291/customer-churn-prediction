@@ -69,13 +69,12 @@ with st.form("customer_form"):
             "Customer Satisfaction Score (1-10)", min_value=1, max_value=10, value=7
         )
 
-watch_time = st.number_input(
-    "Daily Watch Time (Hours)",
-    min_value=0.0,
-    max_value=24.0,
-    value=2.0,
-    step=1.0
-        )
+monthly_income = st.number_input(
+    "Monthly Income ($)",
+    min_value=0,
+    step=1
+)
+        
 
         engagement = st.number_input(
             "Engagement Rate (1-10)", min_value=1, max_value=10, value=7
